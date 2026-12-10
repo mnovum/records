@@ -306,7 +306,7 @@ document.addEventListener("fullscreenchange", () => { if (fsOn && !document.full
 new MutationObserver(() => { if (!fsOn) return; const st = $("#stage"); if (st) { if (!st.classList.contains("fs")) st.classList.add("fs"); } else fsSet(false); }).observe($("#view"), { childList: true });
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-goto]"); if (g) { e.preventDefault(); show(g.dataset.goto); }
-  const fsb = e.target.closest(".fsbtn"); if (fsb) { fsb.blur(); fullscreen(); const f = $("#cIn") || $("#wIn"); if (f) setTimeout(() => f.focus(), 200); }
+  const fsb = e.target.closest(".fsbtn"); if (fsb) { fsb.blur(); fullscreen(); const f = $("#cIn") || $("#wIn"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 200); }
   const q = e.target.closest(".helpq"); if (q) { const h = q.closest(".panel, .ss").querySelector(".help"); h.hidden = !h.hidden; q.setAttribute("aria-expanded", String(!h.hidden)); }
   const inf = e.target.closest(".info"); document.querySelectorAll(".info.open").forEach(x => { if (x !== inf) x.classList.remove("open"); }); if (inf) inf.classList.toggle("open");
 });
@@ -400,7 +400,7 @@ function walkItem() {
   const t0 = performance.now(); let done = false;
   $("#wForm").onsubmit = e => { e.preventDefault(); if (done) return; done = true; walkAnswer(String($("#wIn").value || "").trim(), Math.round(performance.now() - t0)); };
   $("#wIn").oninput = () => { $("#wGo").textContent = $("#wIn").value.trim() ? "Check" : "Don't know"; };
-  setKeys(null); try { $("#wIn").focus(); } catch (e) {}
+  setKeys(null); try { $("#wIn").focus({ preventScroll: true }); } catch (e) {}
 }
 function walkAnswer(given, ms) {
   const s = session, it = s.items[s.i], r = it.row, correct = !!given && close(given, r.index);
@@ -462,7 +462,7 @@ function contentsItem() {
   $("#cForm").onsubmit = e => { e.preventDefault(); if (done) return; done = true; contentsReveal(String($("#cIn").value || "").trim(), Math.round(performance.now() - t0)); };
   $("#cIn").oninput = () => { $("#cGo").textContent = $("#cIn").value.trim() ? "Check" : "Don't know"; };
   if (k === "gist") $("#cIn").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#cForm").requestSubmit(); } };
-  setKeys(null); try { $("#cIn").focus(); } catch (e) {}
+  setKeys(null); try { $("#cIn").focus({ preventScroll: true }); } catch (e) {}
 }
 function contentsReveal(given, ms) {
   const s = session, it = s.items[s.i], r = it.row, k = it.kind, auto = gradeBlock(k, given, r);
@@ -834,10 +834,10 @@ function pzRecon() {
     inp.setAttribute("aria-label", "line " + (k + 1)); inp.placeholder = String(k + 1);
     inp.addEventListener("input", e => { const it = e.inputType || ""; if (PZ.rec.first === null) PZ.rec.first = performance.now();
       if (it.startsWith("delete")) PZ.rec.backs++; else { PZ.rec.keys++; if (it === "insertFromPaste") PZ.rec.pastes++; } });
-    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); if (k < 3) ins[k + 1].focus(); else pzCheck(); } });
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); if (k < 3) ins[k + 1].focus({ preventScroll: true }); else pzCheck(); } });
     el.appendChild(inp); ins.push(inp);
   }
-  $("#pzCheck").onclick = pzCheck; ins[0].focus();
+  $("#pzCheck").onclick = pzCheck; ins[0].focus({ preventScroll: true });
 }
 function pzCheck() {
   const typed = [0, 1, 2, 3].map(k => $("#pzrl" + k).querySelector("input").value.replace(/\s+/g, " ").trim());
